@@ -43,7 +43,7 @@ export async function playSlot(slot, { volume = 1, exclusive = true } = {}) {
 }
 
 // ---------- background ambience: gapless loops that crossfade between screens ----------
-const AMB_FOR = { dawn: 'amb-dawn', settings: 'amb-dawn', pact: 'amb-mind', summon: 'amb-summon', mind: 'amb-mind', judgment: 'amb-night' };
+const AMB_FOR = { dawn: 'amb-dawn', settings: 'amb-dawn', program: 'amb-dawn', pact: 'amb-mind', summon: 'amb-summon', mind: 'amb-mind', judgment: 'amb-night' };
 const buffers = {};
 let amb = null, ambSlot = null, wantSlot = null;
 async function buffer(slot) {

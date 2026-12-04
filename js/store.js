@@ -23,6 +23,9 @@ function fresh() {
     chat: [],            // { t, who: 'you'|'sf', text }
     bond: { xp: 0 },
     music: { tracks: {} }, // key -> { name, plays, skips, finishes, moments: {m: score} }
+    program: { start: null }, // the Boyka path starts the day the pact is sealed unless restarted
+    sessions: [],        // { t, id, kind: 'train'|'stretch', week, mins, sets }
+    looks: {},           // 'YYYY-MM-DD' -> { checkId: ts }
     settings: {
       sound: 'voice', pitch: 0.45, rate: 0.88, voiceName: '',
       src: 'files', spotifyClientId: '',

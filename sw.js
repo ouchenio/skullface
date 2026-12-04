@@ -1,6 +1,6 @@
 // Skull Face — offline. The app itself is cached on your phone; music services still need internet.
-const VERSION = 'skullface-v3';
-const SHELL = ['./', './index.html', './css/app.css', './js/app.js', './js/store.js', './js/brain.js', './js/voice.js', './js/music.js', './js/art.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'skullface-v4';
+const SHELL = ['./', './index.html', './css/app.css', './js/app.js', './js/store.js', './js/brain.js', './js/voice.js', './js/music.js', './js/art.js', './js/moves.js', './js/program.js', './js/programui.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => {

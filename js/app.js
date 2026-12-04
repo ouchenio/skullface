@@ -4,6 +4,8 @@ import * as B from './brain.js';
 import { say, rock, rockSound, playSlot, hasBundled, ready as audioReady, SLOTS, unlockAudio, voices, ambience, ambienceRefresh } from './voice.js';
 import * as M from './music.js';
 import { portrait, summoningFigure, deck } from './art.js';
+import { programScreen } from './programui.js';
+import * as PG from './program.js';
 
 const GOLD = '#D4AF63', EMBER = '#E5532F';
 const $ = (s, r = document) => r.querySelector(s);
@@ -52,7 +54,7 @@ function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.of
 
 // ---------- router ----------
 let cleanup = null;
-const ROUTES = { summoning, pact, dawn, summon, hymns, mind, judgment, settings };
+const ROUTES = { summoning, pact, dawn, program, summon, hymns, mind, judgment, settings };
 function route() {
   const sealed = !!S().profile.sealedAt;
   let r = location.hash.slice(1).split('?')[0];
@@ -70,9 +72,9 @@ function route() {
   syncAmbience();
 }
 // Background sound follows the screen — silent during the summoning, on War Hymns and while music plays.
-const curRoute = () => { const r = location.hash.slice(1); return ROUTES[r] ? r : 'dawn'; };
+const curRoute = () => { const r = location.hash.slice(1).split('?')[0]; return ROUTES[r] ? r : 'dawn'; };
 function syncAmbience() {
-  const r = document.querySelector('.summoning') ? 'summoning' : curRoute();
+  const r = document.querySelector('.summoning') ? 'summoning' : document.querySelector('.player') ? 'summon' : curRoute();
   ambience(M.st.playing ? null : r);
 }
 document.addEventListener('pointerdown', () => { unlockAudio(); syncAmbience(); }, { capture: true });
@@ -172,12 +174,20 @@ function dawn() {
       <p id="dline" class="quote up" style="margin-top:6px;max-width:330px">“${esc(B.dawnLine(kept, total))}”</p>
       <span id="streak" class="meta" style="margin-top:6px"></span>
     </div>
+    ${pathCard()}
     <div class="rule"><i></i></div>
     <div class="spread"><span class="label">TODAY'S OATHS</span><span class="row" style="gap:2px"><span id="count" class="big" style="font-size:18px;color:${accent}">${kept} / ${total}</span><button class="icon-btn" data-act="edit-oaths" aria-label="Edit your oaths">${ICON.pen}</button></span></div>
     <div id="oaths" class="stack" style="gap:6px"></div>
   </section>`;
   drawOaths();
   return null;
+}
+function pathCard() {
+  const W = PG.weekInfo(S().program.start || S().profile.sealedAt), ses = PG.SESSIONS[new Date().getDay()];
+  const done = S().sessions.some(x => x.kind === 'train' && dayKey(new Date(x.t)) === dayKey());
+  return `<a class="card pathcard up" href="#program"><span class="label" style="color:${done ? 'var(--gold)' : 'var(--ember2)'}">TODAY ON THE PATH · WEEK ${W.week}</span>
+    <span class="row" style="justify-content:space-between"><b class="big" style="font-size:24px">${esc(ses.name)}</b><span class="meta">${done ? 'SEALED ✓' : `≈ ${PG.sessionMinutes(ses, W.phase)} MIN ›`}</span></span>
+    <span class="small">${esc(ses.sub)}</span></a>`;
 }
 function drawOaths() {
   const d = today(), oaths = B.orderedOaths(), total = oaths.length, kept = oaths.filter(o => d.done[o.id]).length;
@@ -235,6 +245,11 @@ function editOaths() {
       S().oaths = collect(); today(); save(); close(); toast('Oaths sworn.'); route();
     });
   });
+}
+
+// =================== PROGRAM ===================
+function program() {
+  return programScreen(app, { sheet, toast, ICON, after: () => { syncAmbience(); if (curRoute() === 'program') route(); } });
 }
 
 // =================== SUMMON ===================

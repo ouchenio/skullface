@@ -75,7 +75,27 @@ Find all of it under **MIND → What I've learned about you**. Tell him things d
 **The Deep Mind (free AI):** MIND → **COPY & OPEN CLAUDE** packs your whole record into a message.
 Paste it into Claude and you get a full AI read of your patterns, free with your Claude account.
 
-## 8. Back up
+## 8. The Program — the Boyka path
+
+The **PROGRAM** tab (second icon) is your whole plan, animated and explained.
+- **TODAY:** today's session with the warrior demonstrating each move, every exercise with its sets × reps,
+  and a **BEGIN SESSION** button. Below it: morning stretch, night wind-down, kick flexibility, your looks checklist and what you should be doing *right now*.
+- **TRAIN:** the full week (Mon upper strength · Tue kicks & flex · Wed legs & power · Thu fight conditioning · Fri full body · Sat flex & skill · Sun rest).
+  Tap any exercise for a big animation, why it matters, step-by-step how, his cues and the mistakes to avoid.
+- **STRETCH:** three guided routines plus every stretch explained.
+- **LOOKS:** an 8-item daily checklist (AM + PM) and seven pillars: build, skin, grooming, posture, teeth, sleep, style, plus how to eat to grow.
+- **DAILY:** your weekday hour by hour, from 05:40 to lights out, linked to your oaths.
+
+**12 weeks, 3 phases:** FOUNDATION (weeks 1–4), FORGE (5–8), FURY (9–12). Sets and reps go up by themselves each phase,
+then the path starts again. Week 1 is the day you sealed the pact.
+
+**Guided sessions:** he shows each move, counts your sets, times holds and rests (beeps on 3-2-1), talks you through it and keeps the screen awake.
+Tap **DONE** after a set of reps, **+15 S** if you need more rest, **HOW** to see the move explained, **✕** twice to quit.
+Finish a session and he ticks your TRAIN oath. Finish all eight looks items and he ticks LOOKS.
+
+No equipment? Every move that needs a dumbbell or a bag tells you what to use instead (backpack of books, shadowboxing).
+
+## 9. Back up
 
 Everything lives on your phone. Settings → Backup → **SAVE A BACKUP FILE** once a week.
 Clearing Chrome's site data erases him; the backup brings him back.
@@ -83,8 +103,17 @@ Clearing Chrome's site data erases him; the backup brings him back.
 
 ## Test on a computer
 
-In this folder run `python -m http.server 8000` and open `http://localhost:8000`.
-(Opening `index.html` by double-clicking won't work — browsers block it.)
+Double-clicking `index.html` won't work: browsers block apps opened straight from a file. Use one of these:
+- **VS Code:** install the **Live Server** extension, right-click `index.html` → **Open with Live Server**.
+- **Node.js installed:** open a terminal in this folder and run `npx serve .`, then open the address it prints.
+- **Python installed:** run `python -m http.server 8000` in this folder, then open `http://localhost:8000`.
+- Or just upload to GitHub Pages (step 1) and open your link on the PC.
+
+## Updating to a new version
+
+When I send you a new zip: unzip it, open your `skullface` repository on GitHub, click **Add file → Upload files**,
+drag **everything** from the new folder in (it replaces the old files), and **Commit changes**.
+Open the app on your phone with internet once, close it, open it again — the new version is in.
 
 ## Change things
 
@@ -93,4 +122,6 @@ It's plain HTML/CSS/JavaScript, no build step:
 - `js/store.js` — your default oaths
 - `css/app.css` — the look
 - `js/art.js` — the skull art
+- `js/program.js` — the program: sessions, sets & reps, stretches, looks, the daily line
+- `js/moves.js` — the animated warrior and every move
 Edit, upload the changed file to GitHub again, and your phone picks it up next time it's online.
