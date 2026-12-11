@@ -26,6 +26,8 @@ function fresh() {
     program: { start: null }, // the Boyka path starts the day the pact is sealed unless restarted
     sessions: [],        // { t, id, kind: 'train'|'stretch', week, mins, sets }
     looks: {},           // 'YYYY-MM-DD' -> { checkId: ts }
+    body: { height: 188, entries: [] }, // entries: { k: 'YYYY-MM-DD', t, kg, m: { shoulders, chest, arm, waist, neck, thigh } }
+    trials: {},          // ascension: scrollId -> { start, days: {k: ts}, done, doneAt }
     settings: {
       sound: 'voice', pitch: 0.45, rate: 0.88, voiceName: '',
       src: 'files', spotifyClientId: '',
@@ -97,11 +99,12 @@ let dbp;
 function db() {
   if (dbp) return dbp;
   dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('skullface', 1);
+    const r = indexedDB.open('skullface', 2);
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains('clips')) d.createObjectStore('clips');
       if (!d.objectStoreNames.contains('tracks')) { const s = d.createObjectStore('tracks', { keyPath: 'id' }); s.createIndex('moment', 'moment'); }
+      if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -127,4 +130,9 @@ export const tracks = {
   byMoment: moment => tx('tracks', 'readonly', s => s.index('moment').getAll(moment)),
   all: () => tx('tracks', 'readonly', s => s.getAll()),
   del: id => tx('tracks', 'readwrite', s => s.delete(id))
+};
+export const photos = {
+  add: (pose, blob, t = Date.now()) => { const id = uid(); return tx('photos', 'readwrite', s => s.put({ id, t, pose, blob })).then(() => id); },
+  all: () => tx('photos', 'readonly', s => s.getAll()),
+  del: id => tx('photos', 'readwrite', s => s.delete(id))
 };

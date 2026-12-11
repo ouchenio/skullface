@@ -5,6 +5,8 @@ import { say, rock, rockSound, playSlot, hasBundled, ready as audioReady, SLOTS,
 import * as M from './music.js';
 import { portrait, summoningFigure, deck } from './art.js';
 import { programScreen } from './programui.js';
+import { battleScreen, warningNow } from './battle.js';
+import { ascendScreen, autoMark } from './ascend.js';
 import * as PG from './program.js';
 
 const GOLD = '#D4AF63', EMBER = '#E5532F';
@@ -12,6 +14,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
 const ICON = {
+  phones: '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>',
   gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>',
@@ -25,7 +28,7 @@ const ICON = {
 
 // ---------- small UI helpers ----------
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function embers() {
   const e = $('#embers'); e.innerHTML = '';
   for (let i = 0; i < 10; i++) {
@@ -54,7 +57,7 @@ function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.of
 
 // ---------- router ----------
 let cleanup = null;
-const ROUTES = { summoning, pact, dawn, program, summon, hymns, mind, judgment, settings };
+const ROUTES = { summoning, pact, dawn, program, summon, ascend, hymns, mind, judgment, settings };
 function route() {
   const sealed = !!S().profile.sealedAt;
   let r = location.hash.slice(1).split('?')[0];
@@ -68,8 +71,18 @@ function route() {
   document.querySelectorAll('#nav a').forEach(a => a.dataset.tab === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   app.scrollTop = 0;
   cleanup = ROUTES[r]() || null;
+  addHymnsButton(r);
   updateMini();
   syncAmbience();
+  if (sealed && !noNav) { const w = warningNow(); if (w) setTimeout(() => toast('⚠ ' + w, 6500), 900); }
+}
+// War Hymns lives behind a headphones button in every screen's top bar (and the mini player)
+function addHymnsButton(r) {
+  const top = app.querySelector('.top'); if (!top || r === 'hymns') return;
+  const last = top.lastElementChild; if (!last || last.classList.contains('brand')) return;
+  const box = document.createElement('span'); box.className = 'row'; box.style.gap = '4px';
+  box.innerHTML = `<a class="icon-btn" href="#hymns" aria-label="War Hymns — music">${ICON.phones}</a>`;
+  top.replaceChild(box, last); box.appendChild(last);
 }
 // Background sound follows the screen — silent during the summoning, on War Hymns and while music plays.
 const curRoute = () => { const r = location.hash.slice(1).split('?')[0]; return ROUTES[r] ? r : 'dawn'; };
@@ -79,6 +92,7 @@ function syncAmbience() {
 }
 document.addEventListener('pointerdown', () => { unlockAudio(); syncAmbience(); }, { capture: true });
 window.addEventListener('hashchange', route);
+$('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } });
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
 // ---------- actions (event delegation) ----------
@@ -249,44 +263,14 @@ function editOaths() {
 
 // =================== PROGRAM ===================
 function program() {
-  return programScreen(app, { sheet, toast, ICON, after: () => { syncAmbience(); if (curRoute() === 'program') route(); } });
+  return programScreen(app, { sheet, toast, ICON, autoMark, after: () => { syncAmbience(); if (curRoute() === 'program') route(); } });
 }
 
-// =================== SUMMON ===================
-function summon() {
-  app.innerHTML = `<section class="screen">
-    <div class="top"><span class="brand">SKULL FACE</span><a class="icon-btn" href="#settings" aria-label="Settings">${ICON.gear}</a></div>
-    <div><h1 class="big fire-text slam" style="font-size:64px;transform-origin:left">SUMMON</h1><p class="cinzel" style="color:var(--muted);font-weight:500">Tell me what's pulling you down.</p></div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${B.PULLS.map(p => `<button type="button" class="chip" data-act="pull" data-id="${p.id}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>
-    <section id="answer" class="card corners" aria-live="polite" style="display:flex;flex-direction:column;gap:14px">
-      <div class="row" style="align-items:flex-start;gap:14px">
-        <div style="flex:none;width:64px;height:76px">${portrait({ p: 'sm2', vb: '84 56 222 300', hood: false, bg: false })}</div>
-        <p id="reply" class="cinzel" style="font-weight:700;font-size:19px;line-height:1.3;color:var(--bone2)">“I'm here. Pick what's pulling at you.”</p>
-      </div>
-      <div class="rule"><i style="background:var(--ember);border:0"></i></div>
-      <div><span class="label" style="color:var(--ember2)">YOUR ORDER</span><p id="order" style="font-size:21px;font-weight:600;line-height:1.25;color:var(--bone2)">Pick one. Be honest.</p></div>
-    </section>
-    <button id="move" class="btn" data-act="move" disabled>I'M MOVING<span class="sheen"></span></button>
-  </section>`;
-}
-ACT.pull = t => {
-  app.querySelectorAll('[data-act=pull]').forEach(b => b.setAttribute('aria-pressed', b === t));
-  const r = B.summonReply(t.dataset.id);
-  S().summons.push({ t: Date.now(), pull: t.dataset.id, moved: false });
-  if (S().summons.length > 500) S().summons.splice(0, 100);
-  save(); const fresh = B.analyze();
-  $('#reply').textContent = `“${r.reply}”`; replay($('#reply'), 'up');
-  $('#order').textContent = r.order; replay($('#order'), 'up');
-  const m = $('#move'); m.disabled = false; m.innerHTML = 'I\'M MOVING<span class="sheen"></span>'; m.classList.remove('gold');
-  say(`${r.reply} ${r.order}`, { slot: r.slot, mood: 'bad' });
-  if (fresh.length) toast('He noticed a pattern. See MIND.');
-};
-ACT.move = t => {
-  const last = S().summons[S().summons.length - 1];
-  if (last && !last.moved) { last.moved = true; B.addXP(5); save(); }
-  t.innerHTML = 'THAT\'S MY WARRIOR<span class="sheen"></span>'; t.classList.add('gold'); replay(t, 'shake');
-  say("That's my warrior.", { slot: 'moving', mood: 'good' });
-};
+// =================== ASCENSION ===================
+function ascend() { return ascendScreen(app, { sheet, toast, ICON }); }
+
+// =================== SUMMON · THE BATTLE ===================
+function summon() { return battleScreen(app, { toast, ICON, autoMark }); }
 
 // =================== HYMNS ===================
 const MOMENT_LINES = {
@@ -469,6 +453,7 @@ function judgment() {
 }
 ACT['seal-day'] = () => {
   const d = today(), total = S().oaths.length, kept = S().oaths.filter(o => d.done[o.id]).length, v = B.verdict(kept, total);
+  d.sealed = Date.now(); save(); autoMark('chain', toast);
   say(`${v}. ${B.judgmentLine(kept, total)}`, { slot: v === 'OUTSTANDING' ? 'outstanding' : (v === 'WEAK' ? 'weak' : null), mood: v === 'OUTSTANDING' ? 'good' : 'bad' });
 };
 

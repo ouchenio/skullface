@@ -95,7 +95,34 @@ Finish a session and he ticks your TRAIN oath. Finish all eight looks items and 
 
 No equipment? Every move that needs a dumbbell or a bag tells you what to use instead (backpack of books, shadowboxing).
 
-## 9. Back up
+## 9. Summon — the Battle
+
+When something is pulling you down, open **SUMMON** and **press and hold the sigil** until he rises.
+Pick what's attacking you (scrolling, junk food, skip gym, skip study, quitting, anger). It becomes a shadow enemy with a health bar.
+- Each action he orders you to do is a strike (−35). Tap it when you've **actually done it**.
+- The **urge wave** runs for 90 seconds. Urges rise and pass; when the wave breaks, the enemy takes damage too.
+- Kill it and it goes on your **war record**. Lost? Tap **IT GOT ME THIS TIME** — honest losses teach him too.
+- He learns **when** each enemy comes for you. Once he sees a pattern he warns you an hour before, every day.
+
+## 10. Ascend — become the ascended warrior
+
+The **ASCEND** tab (4th icon) is the path for your mind, body, craft and spirit.
+- **Four realms, 24 scrolls**, each with an animation, the idea, a practice for today and a **7-day trial**.
+- Accept up to **3 trials** at a time. Tap **I DID IT TODAY** each day; 7 days = mastered.
+  Some tick themselves: winning a battle (Ride the wave), finishing the night stretch (Flexible is powerful, Armour of calm), sealing the day in Judgment (Never miss twice).
+- **Seven ranks**: Initiate → Squire → Warrior → Veteran → Champion → Warlord → Ascended.
+- **Your power** chart shows which realm is weakest, from your trials, oaths, sessions and battles of the last two weeks.
+- The **Warrior's Code** at the bottom — he'll read it to you.
+
+## 11. Body progress
+
+PROGRAM → **BODY**: log your weight (Sunday mornings), measurements every 2 weeks, and front/side/back photos.
+You get the weight trend with your target pace (+0.25–0.5 kg a week), first-vs-now measurements, your V-taper,
+and a before/after slider for photos. **Photos never leave your phone** and are not in the backup file.
+
+**Music** moved off the bottom bar: tap the 🎧 headphones at the top of any screen, or the mini player.
+
+## 12. Back up
 
 Everything lives on your phone. Settings → Backup → **SAVE A BACKUP FILE** once a week.
 Clearing Chrome's site data erases him; the backup brings him back.

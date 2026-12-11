@@ -5,9 +5,10 @@ import { say, playSlot, unlockAudio, ambience } from './voice.js';
 import { st as musicState } from './music.js';
 import { figure } from './moves.js';
 import * as P from './program.js';
+import { tBody, mountBody } from './bodyui.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TABS = [['today', 'TODAY'], ['train', 'TRAIN'], ['stretch', 'STRETCH'], ['looks', 'LOOKS'], ['daily', 'DAILY']];
+const TABS = [['today', 'TODAY'], ['train', 'TRAIN'], ['stretch', 'STRETCH'], ['looks', 'LOOKS'], ['daily', 'DAILY'], ['body', 'BODY']];
 let tab = 'today', viewDow = null, ctx = null, timers = [];
 
 const startTs = () => S().program.start || S().profile.sealedAt || Date.now();
@@ -46,7 +47,8 @@ function drawTab() {
   clearTimers();
   document.querySelectorAll('.ptabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
   const body = document.getElementById('pbody'); if (!body) return;
-  body.innerHTML = ({ today: tToday, train: tTrain, stretch: tStretch, looks: tLooks, daily: tDaily })[tab]();
+  body.innerHTML = ({ today: tToday, train: tTrain, stretch: tStretch, looks: tLooks, daily: tDaily, body: tBody })[tab]();
+  if (tab === 'body') mountBody(body, { toast: ctx.toast, redraw: drawTab });
   body.querySelectorAll('.up').forEach((n, i) => n.style.animationDelay = (i * 0.04).toFixed(2) + 's');
   thumbs(body);
   const cyc = body.querySelector('[data-cycle]');
@@ -347,6 +349,8 @@ export function runPlayer({ title, kind, id, steps }) {
     const n = S().sessions.filter(x => x.kind === 'train').length;
     if (kind === 'train' && [1, 10, 25, 50, 100, 200].includes(n)) B.remember(`path:${n}`, n === 1 ? 'Your first session on the Boyka path. I was there.' : `${n} sessions on the Boyka path. Most people never reach ${n}.`, 'milestone');
     save();
+    if (ctx.autoMark && id === 'night') ctx.autoMark('mobility', ctx.toast);
+    if (ctx.autoMark && id === 'night') ctx.autoMark('armour', ctx.toast);
     el.classList.remove('resting');
     el.querySelector('.pl-body').innerHTML = `<div class="pl-done"><span class="label" style="color:var(--gold)">${esc(title)}</span>
       <h2 class="big gold-text slam" style="font-size:52px;line-height:1">${kind === 'train' ? 'SESSION<br>SEALED' : 'DONE'}</h2>
